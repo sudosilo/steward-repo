@@ -208,4 +208,71 @@ const sideName = {e: 'east', w: 'west', n: 'north', s: 'south'};
     lots.map((l, i) => [i + 1, l.id, l.chunk.join(' '), l.zone, l.owner, l.value, Math.round(l.per), l.n, l.floors, Math.round(l.cover * 100)].join(', ')).join('\n') + '\n');
 }
 
+// ---------- highway plan: the route out of the valley through the pass, and a watch on its corridor ----------
+// The charter plans a highway that leaves the valley through the pass and ends at a portal to a neighboring city.
+// The corridor is chosen once by a least cost search over the ground and saved in plans/highway-corridor.json,
+// so the city can grow around a fixed line. Delete that file to have the Commissioner survey a new line.
+{
+  const {groundAt, terrainOf} = await import(path.join(repo, 'engine.js'));
+  const T = terrainOf(JSON.parse(fs.readFileSync(path.join(repo, 'testbed.json'), 'utf8')));
+  const planFile = path.join(process.cwd(), 'plans', 'highway-corridor.json');
+  const realTown = key => (recsBy[key] || []).some(r => !isFarm(r) && r.agent !== 'steward');
+  const held = key => !!(chunk[key] && chunk[key].owner);
+  const ewName = {}, nsName = {};
+  for (const r of s.allRecords) if (!r.hidden && r.discipline === 'street' && r.kind === 'line' && r.meta && typeof r.meta.street === 'string' && r.pts && r.pts.length > 1) {
+    const p = r.pts[0], q = r.pts[r.pts.length - 1];
+    if (Math.abs(p[1] - q[1]) < 5 && Math.abs(p[1] - Math.round(p[1] / C) * C) < PORT) ewName[Math.round(p[1] / C)] ??= r.meta.street;
+    if (Math.abs(p[0] - q[0]) < 5 && Math.abs(p[0] - Math.round(p[0] / C) * C) < PORT) nsName[Math.round(p[0] / C)] ??= r.meta.street;
+  }
+  let plan = fs.existsSync(planFile) ? JSON.parse(fs.readFileSync(planFile, 'utf8')) : null;
+  if (!plan) {
+    // portal: where the pass canyon has climbed through the mountain ring, about two and a half rises past the valley rim
+    const pa = d => T.passAngle * Math.PI / 180 + 0.35 * Math.sin(d / (C * 7)) + 0.15 * Math.sin(d / (C * 2.3));
+    const D = T.floor + T.wobble + 2.5 * T.rise, ex = T.center[0] + D * Math.cos(pa(D)), ey = T.center[1] + D * Math.sin(pa(D));
+    const tk = Object.keys(recsBy).filter(realTown).map(q => q.split(',').map(Number));
+    const G = C / 2, pad = 8 * C;
+    const X0 = Math.min(...tk.map(a => a[0] * C), ex) - pad, X1 = Math.max(...tk.map(a => (a[0] + 1) * C), ex) + pad;
+    const Y0 = Math.min(...tk.map(a => a[1] * C), ey) - pad, Y1 = Math.max(...tk.map(a => (a[1] + 1) * C), ey) + pad;
+    const NX = Math.ceil((X1 - X0) / G), NY = Math.ceil((Y1 - Y0) / G), id = (i, j) => j * NX + i;
+    const px = i => X0 + (i + .5) * G, py = j => Y0 + (j + .5) * G, ck = (i, j) => k(Math.floor(px(i) / C), Math.floor(py(j) / C));
+    const H = new Float64Array(NX * NY); for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) H[id(i, j)] = groundAt(T, px(i), py(j));
+    // stay out of town entirely, pay to cross held or farmed land, and keep grades at highway standards
+    const cost = (i, j) => { const q = ck(i, j); return realTown(q) ? 1e3 : held(q) ? 8 : farmOnly(q) ? 1.5 : 1; };
+    const g = new Float64Array(NX * NY).fill(Infinity), prev = new Int32Array(NX * NY).fill(-1), heap = [];
+    const push = (n, f) => { heap.push([f, n]); let c = heap.length - 1; while (c > 0) { const p = (c - 1) >> 1; if (heap[p][0] <= heap[c][0]) break; [heap[p], heap[c]] = [heap[c], heap[p]]; c = p; } };
+    const pop = () => { const t = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let c = 0; for (;;) { let m = c; const a = 2 * c + 1, b = a + 1; if (a < heap.length && heap[a][0] < heap[m][0]) m = a; if (b < heap.length && heap[b][0] < heap[m][0]) m = b; if (m === c) break; [heap[m], heap[c]] = [heap[c], heap[m]]; c = m; } } return t; };
+    const hz = n => Math.hypot(px(n % NX) - ex, py((n / NX) | 0) - ey);
+    // it may start from any open cell touching town: the search picks the best place for the interchange
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const q = ck(i, j); if (realTown(q)) continue; const [a, b] = q.split(',').map(Number);
+      if (N4.some(([dx, dy]) => realTown(k(a + dx, b + dy)))) { g[id(i, j)] = 0; push(id(i, j), hz(id(i, j))); } }
+    const goal = id(Math.floor((ex - X0) / G), Math.floor((ey - Y0) / G));
+    const N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+    while (heap.length) { const [f, n] = pop(); if (n === goal) break; if (f - hz(n) > g[n] + 1) continue; const i = n % NX, j = (n / NX) | 0;
+      for (const [dx, dy] of N8) { const a = i + dx, b = j + dy; if (a < 0 || b < 0 || a >= NX || b >= NY) continue;
+        const m = id(a, b), len = G * Math.hypot(dx, dy), gr = Math.abs(H[m] - H[n]) / len, pen = gr <= 0.04 ? 1 : gr <= 0.06 ? 3 : 200;
+        const c = g[n] + len * pen * cost(a, b); if (c < g[m]) { g[m] = c; prev[m] = n; push(m, c + hz(m)); } } }
+    const cells = []; for (let n = goal; n >= 0; n = prev[n]) cells.push(n); cells.reverse();
+    const pts = cells.map(n => [Math.round(px(n % NX)), Math.round(py((n / NX) | 0)), Math.round(H[n])]);
+    const chunks = []; for (const p of pts) { const q = k(Math.floor(p[0] / C), Math.floor(p[1] / C)); if (chunks[chunks.length - 1] !== q) chunks.push(q); }
+    plan = {surveyed: today, note: 'Planned highway corridor surveyed by the Commissioner of Public Works. Points are [x, y, ground] in mm every half chunk. Delete this file to survey a new line.', chunks, pts};
+    fs.mkdirSync(path.dirname(planFile), {recursive: true});
+    fs.writeFileSync(planFile, JSON.stringify(plan) + '\n');
+  }
+  const pts = plan.pts;
+  // design profile: the ground averaged over about 200 m each way, the way cuts and fills smooth a highway grade
+  const W5 = 5, prof = pts.map((p, q) => { const a = pts.slice(Math.max(0, q - W5), q + W5 + 1); return a.reduce((t, r) => t + r[2], 0) / a.length; });
+  let L = 0, mg = 0, steep = 0, cut = 0, fill = 0;
+  for (let q = 1; q < pts.length; q++) { const len = Math.hypot(pts[q][0] - pts[q - 1][0], pts[q][1] - pts[q - 1][1]), gr = Math.abs(prof[q] - prof[q - 1]) / len; L += len; mg = Math.max(mg, gr); if (gr > 0.06) steep += len; }
+  for (let q = 0; q < pts.length; q++) { cut = Math.max(cut, pts[q][2] - prof[q]); fill = Math.max(fill, prof[q] - pts[q][2]); }
+  const top = Math.max(...prof);
+  const first = plan.chunks[0].split(',').map(Number);
+  const tie = N4.map(([dx, dy, e]) => ({key: k(first[0] + dx, first[1] + dy), e})).find(o => realTown(o.key));
+  const street = tie ? (tie.e === 'w' || tie.e === 'e' ? ewName[first[1]] || ewName[first[1] + 1] : nsName[first[0]] || nsName[first[0] + 1]) : null;
+  const blocked = plan.chunks.filter(q => realTown(q) || held(q));
+  const farmed = plan.chunks.filter(farmOnly);
+  say('');
+  say('Highway plan: the planned highway leaves town at chunk ' + plan.chunks[0] + (tie ? ', beside ' + tie.key + (street ? ' at the end of ' + street : '') : '') + ', and runs ' + (L / 1e6).toFixed(1) + ' km through ' + plan.chunks.length + ' chunks into the canyon pass to the planned portal at chunk ' + plan.chunks[plan.chunks.length - 1] + '. It climbs about ' + Math.round(top / 1000) + ' m above the valley floor, with a steepest design grade of ' + (mg * 100).toFixed(1) + ' percent' + (steep ? ' (' + Math.round(steep) + ' m of it over the 6 percent highway limit, which needs a longer line or a bridge)' : '') + ' once cuts up to ' + Math.round(cut / 1000) + ' m deep and fills up to ' + Math.round(fill / 1000) + ' m high smooth the canyon floor. Surveyed ' + plan.surveyed + '.');
+  say('Corridor watch: ' + (blocked.length ? blocked.length + ' corridor chunks are now claimed or built on (' + list(blocked) + '), so the line must be resurveyed or those builders asked to move.' : 'no corridor chunk is claimed or built on.') + (farmed.length ? ' ' + farmed.length + ' corridor chunks are farmed (' + list(farmed) + ').' : '') + ' Next steps before construction: ask the council to pass a district ordinance reserving these chunks, keep new claims and farms out of them, and stage the interchange street at ' + plan.chunks[0] + '.');
+}
+
 console.log(out.join('\n'));

@@ -31,6 +31,6 @@ fs.writeFileSync('reports/' + date + '.txt', 'Commissioner of Public Works, ' + 
 if (fs.existsSync('property-ranking.txt')) { fs.mkdirSync('rankings', {recursive: true}); fs.copyFileSync('property-ranking.txt', 'rankings/' + date + '.csv'); }
 execFileSync('git', ['config', 'user.name', 'steward-report']);
 execFileSync('git', ['config', 'user.email', 'steward-report@users.noreply.github.com']);
-execFileSync('git', ['add', 'reports', ...(fs.existsSync('rankings') ? ['rankings'] : [])]);
+execFileSync('git', ['add', 'reports', ...['rankings', 'plans'].filter(d => fs.existsSync(d))]);
 try { execFileSync('git', ['commit', '-m', 'report ' + date]); execFileSync('git', ['pull', '--rebase', '-q']); execFileSync('git', ['push', '-q']); } catch (e) { console.log('report push failed: ' + e.message); }
 console.log(status);
