@@ -26,9 +26,11 @@ else {
   } else status = 'The run ' + (outcome === 'success' ? 'finished but no turn reached the game.' : 'failed before it could submit.') + ' To try again, run this in Termux: ' + fix;
 }
 fs.mkdirSync('reports', {recursive: true});
-fs.writeFileSync('reports/' + date + '.txt', 'Commissioner of Public Works, ' + date + '\n' + status + '\n\nWhat it tried:\n' + (tried || 'no output') + '\n');
+const audit = fs.existsSync('audit.txt') ? fs.readFileSync('audit.txt', 'utf8').trim() : '';
+fs.writeFileSync('reports/' + date + '.txt', 'Commissioner of Public Works, ' + date + '\n' + status + '\n\nCity audit:\n' + (audit || 'The audit did not run today.') + '\n\nWhat it tried:\n' + (tried || 'no output') + '\n');
+if (fs.existsSync('property-ranking.txt')) { fs.mkdirSync('rankings', {recursive: true}); fs.copyFileSync('property-ranking.txt', 'rankings/' + date + '.csv'); }
 execFileSync('git', ['config', 'user.name', 'steward-report']);
 execFileSync('git', ['config', 'user.email', 'steward-report@users.noreply.github.com']);
-execFileSync('git', ['add', 'reports']);
+execFileSync('git', ['add', 'reports', ...(fs.existsSync('rankings') ? ['rankings'] : [])]);
 try { execFileSync('git', ['commit', '-m', 'report ' + date]); execFileSync('git', ['pull', '--rebase', '-q']); execFileSync('git', ['push', '-q']); } catch (e) { console.log('report push failed: ' + e.message); }
 console.log(status);

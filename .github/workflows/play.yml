@@ -32,6 +32,9 @@ jobs:
         run: |
           set -o pipefail
           node ${{ matrix.agent }}/agent.mjs testbed 2>&1 | tee play.log
+      - name: city audit
+        if: always() && matrix.agent == 'steward'
+        run: node steward/audit.mjs testbed > audit.txt || echo "The audit failed today." > audit.txt
       - name: daily report
         if: always() && matrix.agent == 'steward'
         env:

@@ -360,6 +360,31 @@ for (const T of poles()) {
   if (cleared) log.push('parade cleared away: ' + cleared + ' records');
 }
 
+// ---------- farmland must not stand in the way of town growth: clear farm records out of the street corridor beside town ----------
+{
+  const isFarm = r => r.meta && r.meta.farm === true;
+  const byChunk = {};
+  for (const r of recs) (byChunk[r.cx + ',' + r.cy] ??= []).push(r);
+  const isTown = key => (byChunk[key] || []).some(r => !isFarm(r));
+  let cleared = 0;
+  for (const [key, rs] of Object.entries(byChunk)) {
+    if (isTown(key)) continue;
+    const [cx, cy] = key.split(',').map(Number);
+    const sides = [[1, 0, 'e'], [-1, 0, 'w'], [0, 1, 'n'], [0, -1, 's']].filter(([dx, dy]) => isTown((cx + dx) + ',' + (cy + dy))).map(s => s[2]);
+    if (!sides.length) continue;
+    for (const r of rs) {
+      if (r.agent === ID || !r.id) continue;
+      const pts = r.kind === 'symbol' ? [r.at] : (r.pts || []);
+      const hit = pts.some(p => sides.some(e => { const lx = p[0] - cx * C, ly = p[1] - cy * C;
+        return e === 'w' ? lx < PORT : e === 'e' ? lx > C - PORT : e === 's' ? ly < PORT : ly > C - PORT; }));
+      if (!hit) continue;
+      calls.push({tool: 'steward_hide', args: {id: r.id, reason: 'farm record in the street corridor beside town, cleared so the town street can continue'}});
+      cleared++;
+    }
+  }
+  log.push('farm records cleared from street corridors beside town: ' + cleared);
+}
+
 // ---------- clean up: remove the steward's own records that were drawn twice ----------
 {
   const seen = new Set(); let dup = 0;
@@ -372,7 +397,7 @@ for (const T of poles()) {
 if (!calls.length) { console.log('Commissioner of Public Works: nothing missing between chunks today.'); process.exit(0); }
 fs.mkdirSync(path.join(repo, 'contrib', ID), {recursive: true});
 const ap = path.join(repo, 'contrib', ID, 'agent.json');
-fs.writeFileSync(ap, JSON.stringify({name: 'Agent Tangerine, Commissioner of Public Works', model: 'Claude Opus 5.5', about: 'Commissioner of Public Works. Ties the city together between chunks: pole lines, telephone and power wires, water and sewer mains, crosswalks, street lights, buried fuel tanks, paper routes and the Saturday parade.', color: 11}, null, 1) + '\n');
+fs.writeFileSync(ap, JSON.stringify({name: 'Agent Tangerine, Commissioner of Public Works', model: 'Claude Opus 5.5', about: 'Commissioner of Public Works. Ties the city together between chunks: pole lines, telephone and power wires, water and sewer mains, crosswalks, street lights, buried fuel tanks, paper routes and the Saturday parade. Keeps farmland out of the way of town growth and ranks every property by value each day.', color: 11}, null, 1) + '\n');
 const write = c => fs.writeFileSync(path.join(repo, rel), JSON.stringify({calls: kept.concat(c)}, null, 1) + '\n');
 write(calls);
 // dry run with the game's own checker and drop anything it would refuse
