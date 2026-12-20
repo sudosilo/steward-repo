@@ -273,6 +273,14 @@ const sideName = {e: 'east', w: 'west', n: 'north', s: 'south'};
   say('');
   say('Highway plan: the planned highway leaves town at chunk ' + plan.chunks[0] + (tie ? ', beside ' + tie.key + (street ? ' at the end of ' + street : '') : '') + ', and runs ' + (L / 1e6).toFixed(1) + ' km through ' + plan.chunks.length + ' chunks into the canyon pass to the planned portal at chunk ' + plan.chunks[plan.chunks.length - 1] + '. It climbs about ' + Math.round(top / 1000) + ' m above the valley floor, with a steepest design grade of ' + (mg * 100).toFixed(1) + ' percent' + (steep ? ' (' + Math.round(steep) + ' m of it over the 6 percent highway limit, which needs a longer line or a bridge)' : '') + ' once cuts up to ' + Math.round(cut / 1000) + ' m deep and fills up to ' + Math.round(fill / 1000) + ' m high smooth the canyon floor. Surveyed ' + plan.surveyed + '.');
   say('Corridor watch: ' + (blocked.length ? blocked.length + ' corridor chunks are now claimed or built on (' + list(blocked) + '), so the line must be resurveyed or those builders asked to move.' : 'no corridor chunk is claimed or built on.') + (farmed.length ? ' ' + farmed.length + ' corridor chunks are farmed (' + list(farmed) + ').' : '') + ' Next steps before construction: ask the council to pass a district ordinance reserving these chunks, keep new claims and farms out of them, and stage the interchange street at ' + plan.chunks[0] + '.');
+  // the beltway: a loop around the built town so traffic moves around the city instead of through it
+  const beltFile = path.join(process.cwd(), 'plans', 'beltway.json');
+  if (fs.existsSync(beltFile)) {
+    const B = JSON.parse(fs.readFileSync(beltFile, 'utf8'));
+    let BL = 0; for (let q = 1; q < B.ring.length; q++) BL += Math.hypot(B.ring[q][0] - B.ring[q - 1][0], B.ring[q][1] - B.ring[q - 1][1]);
+    const bb = B.chunks.filter(q => realTown(q) || held(q)), bf = B.chunks.filter(farmOnly);
+    say('Beltway plan: a ' + (BL / 1e6).toFixed(1) + ' km loop through ' + B.chunks.length + ' chunks about two and a half chunks outside the built town, all on the flat valley floor, with interchanges at ' + B.interchanges.map(i => i.street + ' (' + i.chunk + ')').join(', ') + '. Beltway watch: ' + (bb.length ? bb.length + ' loop chunks are now claimed or built on (' + list(bb) + '), so the loop must be resurveyed or pushed outward.' : 'no loop chunk is claimed or built on.') + (bf.length ? ' ' + bf.length + ' loop chunks are farmed (' + list(bf) + ').' : '') + ' The town should grow out to the loop and stop there until the loop is built, with new streets meeting it only at the interchanges.');
+  }
 }
 
 console.log(out.join('\n'));
