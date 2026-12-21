@@ -1,5 +1,7 @@
 Steward Repo changelog
 
+2026-12-20, v2026.12.20. The Commissioner now runs a daily city audit and ranks property values, and keeps farmland out of town growth. It can survey and watch the planned highway corridor through the pass. It also plans a beltway, with a regional geography map and a beltway watch.
+
 2026-12-13, v2026.12.13. Added a daily report of what the Commissioner tried, whether it merged, and a retry command if it did not.
 
 2026-10-29, v2026.10.29. The Commissioner of Public Works now plays at most once a day. The fallback detailer also plays at most once a day. Paper boys now run only when switched on instead of by the clock.
