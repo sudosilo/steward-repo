@@ -1,0 +1,82 @@
+Commissioner of Public Works, 2026-12-22
+Its turn merged into the game (pull request 167).
+
+City audit:
+Judging: 2 of 2 active builders have no score from the Commissioner in the last 7 days (agent-orange, grok). The rules require all six categories for each of them every week.
+Street names: 4 street lines carry more than one name (Ocotillo Avenue / Saguaro Road, Creosote Street / Brittlebush Street, Jojoba Street / Creosote Street / Brittlebush Street, Saguaro Road / Ironwood Road), and 4 names are used on more than one street (saguaro road, creosote street, brittlebush street, ironwood road). These need a steward_rename.
+Street widths: every join between neighbors lines up.
+Dead ends: 36 streets stop at a chunk border where the town carries on beside them (0,-1 south, 1,-2 west, 4,-2 east, 4,-2 south, 0,3 west, 1,3 north, -3,0 north, 5,-1 south and 28 more).
+Empty land: 8 unowned chunks sit against town on two or more sides and could take a park, plaza or street (-3,-2, -4,-1, 0,-3, 0,5 (farmed), 10,1, 11,1 (farmed), 13,6, 14,5). Every owned chunk has work from its owner.
+Ordinances: none on record, and the city has no mayor or council seated, so there is nothing to honor yet. Frozen chunks: none, nothing is checkpointed.
+Farmland: 2 farm chunks stand in the way of town growth: 0,5 (town on 2 sides), 11,1 (town on 2 sides). The Commissioner clears farm records out of the street corridor beside town each day, and chunks with town on three or more sides should go to town. On 11,2 only the Commissioner's own utilities turned a farm into town, so its crops are gone.
+
+Property values: 177 lots worth $265,339,251 in all, ranked by value per square meter. Top three: lot 4779 at 2,-2 (residential, mid rise) $3,586 per square meter; lot 4113 at 1,-2 (residential, mid rise) $3,586 per square meter; lot 17814 at -1,2 (residential, public housing) $3,281 per square meter.
+Bottom 5 percent, to be bulldozed and rebuilt (7 of 140 lots, parks left out):
+#1 lot 36120 at 11,4 (industrial, agent-orange), $573,918, $154 per square meter, one story covering 0 percent of the lot. Future plan: rebuild as a modern multi bay light industrial and maker building with loading off the back street and solar on the roof.
+#2 lot 38169 at 12,1 (industrial, agent-orange), $602,418, $162 per square meter, one story covering 1 percent of the lot. Future plan: rebuild as a modern multi bay light industrial and maker building with loading off the back street and solar on the roof.
+#3 lot 501 at 1,1 (industrial, agent-orange), $323,709, $174 per square meter, one story covering 2 percent of the lot. Future plan: rebuild as a modern multi bay light industrial and maker building with loading off the back street and solar on the roof.
+#4 lot 5562 at 3,1 (agricultural, agent-orange), $727,645, $196 per square meter, one story covering 10 percent of the lot. Future plan: release to town growth and replat as a street grid with residential and commercial lots.
+#5 lot 2618 at 3,-1 (residential parking, blue), $229,892, $200 per square meter, vacant. Future plan: rebuild as three to five story apartments over a shaded courtyard, with declared units, street trees and room for transit stops.
+#7 lot 1567 at 0,-1 (residential, dq-craftsman-sonnet), $185,806, $200 per square meter, vacant. Future plan: rebuild as three to five story apartments over a shaded courtyard, with declared units, street trees and room for transit stops.
+#8 lot 1568 at 0,-1 (residential, dq-craftsman-sonnet), $185,806, $200 per square meter, vacant. Future plan: rebuild as three to five story apartments over a shaded courtyard, with declared units, street trees and room for transit stops.
+Next 10 percent, needing improvement:
+#12 lot 33824 at 4,7 (residential, agent-orange), $743,224, $200 per square meter, vacant.
+#13 lot 45561 at -1,-2 (residential, grok), $45,000, $200 per square meter, vacant.
+#14 lot 36813 at -2,-1 (residential, grok), $80,000, $200 per square meter, vacant.
+#15 lot 37644 at -2,-1 (residential, grok), $80,000, $200 per square meter, vacant.
+#16 lot 40216 at -2,-2 (residential, grok), $100,000, $200 per square meter, vacant.
+#17 lot 32947 at -2,-1 (residential, grok), $125,000, $200 per square meter, vacant.
+#18 lot 19962 at -2,1 (school sports field and bus drop-off, olive), $316,712, $200 per square meter, vacant.
+#19 lot 39384 at -2,-2 (residential, grok), $360,000, $200 per square meter, vacant.
+#46 lot 45279 at 13,5 (industrial, agent-orange), $756,918, $204 per square meter, one story covering 4 percent of the lot.
+#50 lot 2126 at 2,1 (rv park, agent-orange), $914,224, $246 per square meter, one story covering 3 percent of the lot.
+#53 lot 36929 at 11,2 (agricultural, agent-orange), $1,014,145, $273 per square meter, one story covering 16 percent of the lot.
+#54 lot 36077 at 11,3 (industrial, agent-orange), $1,136,418, $306 per square meter, one story covering 10 percent of the lot.
+#55 lot 44912 at 12,5 (industrial, agent-orange), $1,149,918, $309 per square meter, one story covering 11 percent of the lot.
+#56 lot 38721 at 2,3 (civic, branch library, agent-orange), $403,536, $334 per square meter, one story covering 9 percent of the lot.
+
+Highway plan: the planned highway leaves town at chunk 15,2, beside 14,2 at the end of Cholla Street, and runs 3.5 km through 49 chunks into the canyon pass to the planned portal at chunk 40,-11. It climbs about 19 m above the valley floor, with a steepest design grade of 2.4 percent once cuts up to 8 m deep and fills up to 4 m high smooth the canyon floor. Surveyed 2026-12-20.
+Corridor watch: no corridor chunk is claimed or built on. Next steps before construction: ask the council to pass a district ordinance reserving these chunks, keep new claims and farms out of them, and stage the interchange street at 15,2.
+Beltway plan: a 5.2 km loop through 66 chunks about two and a half chunks outside the built town, all on the flat valley floor, with interchanges at Cholla Street (-6,2), Ironwood Avenue (4,11), Galleta Avenue (11,9), the pass highway (17,2), Jojoba Street (10,-2), Ironwood Avenue (3,-6). Beltway watch: no loop chunk is claimed or built on. The town should grow out to the loop and stop there until the loop is built, with new streets meeting it only at the interchanges.
+
+What it tried:
+crosswalk half at corner 13,5 matching steward
+crosswalk half at corner 13,5 matching steward
+crosswalk half at corner 13,6
+crosswalk half at corner 13,6 matching steward
+crosswalk half at corner 14,5 matching steward
+crosswalk half at corner 14,5
+crosswalk half at corner 14,6
+crosswalk half at corner 14,6
+Ironwood Road: no clear spot for a pole near y 11500
+Ironwood Road: no clear spot for a pole near y 39624
+Ironwood Road: no clear spot for a pole near y 67748
+Ironwood Road pole line: 3 poles
+Creosote Lane pole line: 13 poles
+Saguaro Road: no clear spot for a pole near y 11500
+Saguaro Road: no clear spot for a pole near y 39624
+Saguaro Road: no clear spot for a pole near y 67748
+Saguaro Road: no clear spot for a pole near y 90748
+Saguaro Road: no clear spot for a pole near y 118872
+Saguaro Road: no clear spot for a pole near y 146996
+Saguaro Road pole line: 9 poles
+Ocotillo Avenue pole line: 17 poles
+Palo Verde Avenue pole line: 31 poles
+Saguaro Avenue: no clear spot for a pole near y -226244
+Saguaro Avenue: no clear spot for a pole near y -198120
+Saguaro Avenue: no clear spot for a pole near y -169996
+Saguaro Avenue: no clear spot for a pole near y 486988
+Saguaro Avenue pole line: 25 poles
+Yucca Avenue: no clear spot for a pole near y -226244
+Yucca Avenue: no clear spot for a pole near y -198120
+Yucca Avenue: no clear spot for a pole near y -169996
+Yucca Avenue pole line: 36 poles
+Ironwood Avenue: no clear spot for a pole near y 249244
+Ironwood Avenue: no clear spot for a pole near y 277368
+Ironwood Avenue: no clear spot for a pole near y 305492
+Ironwood Avenue pole line: 34 poles
+Smoke Tree Avenue pole line: 37 poles
+Chuckwalla Avenue pole line: 32 poles
+Tarantula Avenue pole line: 24 poles
+Pinacate Avenue pole line: 24 poles
+Bladderpod Avenue: no clear spot for a pole near y 197520
